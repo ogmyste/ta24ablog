@@ -1,58 +1,71 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TA24A Blog
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel blog used for the TA24A assignments. It includes public post pages and an administrator-only post manager.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.5 with the extensions required by Laravel
+- Composer
+- Node.js and npm
+- SQLite (or another database configured in `.env`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Install and run
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Clone the repository and enter the directory:
 
-## Learning Laravel
+   ```sh
+   git clone https://github.com/ogmyste/ta24ablog.git
+   cd ta24ablog
+   ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+2. Install PHP packages and create the local environment:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```sh
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+   On Windows Command Prompt, use `copy .env.example .env` instead of `cp`.
 
-## Agentic Development
+3. Create the SQLite file if needed, then migrate:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```sh
+   touch database/database.sqlite
+   php artisan migrate
+   ```
 
-```bash
-composer require laravel/boost --dev
+   On Windows Command Prompt, use `type nul > database\database.sqlite`. If your `.env` uses MySQL or PostgreSQL, create that database first and configure its connection values.
 
-php artisan boost:install
+4. Install and build frontend assets:
+
+   ```sh
+   npm install
+   npm run build
+   ```
+
+5. Start the local development server:
+
+   ```sh
+   composer run dev
+   ```
+
+   Open the local URL shown in the terminal.
+
+## Enable an administrator account
+
+Register an account through the app, then grant it administrator access from the project directory:
+
+```sh
+php artisan tinker --execute 'App\Models\User::where("email", "you@example.com")->update(["is_admin" => true]);'
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Only users with `is_admin = true` can open `/admin/posts`, create posts, edit posts, or delete posts. Post details at `/posts/{post}` are public.
 
-## Contributing
+## Post routes
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The administrator menu links to the resource routes under `/admin/posts`. These use named routes such as `admin.posts.index`, `admin.posts.create`, `admin.posts.store`, `admin.posts.edit`, `admin.posts.update`, and `admin.posts.destroy`. Public post pages use the named route `posts.show`.
 
-## Code of Conduct
+## Button example
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The primary button is available as the `<x-primary-button>` Blade component and uses Tailwind utility classes to match Bootstrap's primary button states.
