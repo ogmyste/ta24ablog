@@ -2,65 +2,64 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Post;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
+use App\Models\Post;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): View
     {
-        //
+        $this->authorize('viewAny', Post::class);
+
+        return view('posts.index', [
+            'posts' => Post::query()->latest()->paginate(12),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        $this->authorize('create', Post::class);
+
+        return view('posts.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StorePostRequest $request)
+    public function store(StorePostRequest $request): RedirectResponse
     {
-        //
+        $post = Post::create($request->safe()->only(['title', 'body']));
+
+        return redirect()->route('posts.show', $post)
+            ->with('status', 'Post created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Post $post)
+    public function show(Post $post): View
     {
-        //
+        return view('posts.show', compact('post'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Post $post)
+    public function edit(Post $post): View
     {
-        //
+        $this->authorize('update', $post);
+
+        return view('posts.edit', compact('post'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdatePostRequest $request, Post $post)
+    public function update(UpdatePostRequest $request, Post $post): RedirectResponse
     {
-        //
+        $post->update($request->safe()->only(['title', 'body']));
+
+        return redirect()->route('posts.show', $post)
+            ->with('status', 'Post updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Post $post)
+    public function destroy(Post $post): RedirectResponse
     {
-        //
+        $this->authorize('delete', $post);
+        $post->delete();
+
+        return redirect()->route('admin.posts.index')
+            ->with('status', 'Post deleted successfully.');
     }
 }
