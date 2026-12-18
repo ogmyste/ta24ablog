@@ -14,9 +14,9 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::resource('admin/posts', PostController::class)
-        ->except(['show'])
-        ->names('admin.posts');
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('posts', PostController::class)->except(['show']);
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
