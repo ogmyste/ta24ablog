@@ -19,7 +19,7 @@ class UpdatePostRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'body' => ['nullable', 'string', 'max:50000'],
+            'body' => ['required', 'string'],
         ];
     }
 }

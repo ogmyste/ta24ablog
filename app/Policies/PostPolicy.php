@@ -14,7 +14,7 @@ class PostPolicy
 
     public function view(User $user, Post $post): bool
     {
-        return true;
+        return $user->is_admin;
     }
 
     public function create(User $user): bool

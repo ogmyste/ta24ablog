@@ -14,8 +14,8 @@ class PostController extends Controller
     {
         $this->authorize('viewAny', Post::class);
 
-        return view('posts.index', [
-            'posts' => Post::query()->latest()->paginate(12),
+        return view('admin.posts.index', [
+            'posts' => Post::query()->latest()->paginate(20),
         ]);
     }
 
@@ -23,34 +23,36 @@ class PostController extends Controller
     {
         $this->authorize('create', Post::class);
 
-        return view('posts.create');
+        return view('admin.posts.create');
     }
 
     public function store(StorePostRequest $request): RedirectResponse
     {
-        $post = Post::create($request->safe()->only(['title', 'body']));
+        Post::create($request->validated());
 
-        return redirect()->route('posts.show', $post)
+        return redirect()->route('admin.posts.index')
             ->with('status', 'Post created successfully.');
     }
 
     public function show(Post $post): View
     {
-        return view('posts.show', compact('post'));
+        $this->authorize('view', $post);
+
+        return view('admin.posts.show', compact('post'));
     }
 
     public function edit(Post $post): View
     {
         $this->authorize('update', $post);
 
-        return view('posts.edit', compact('post'));
+        return view('admin.posts.edit', compact('post'));
     }
 
     public function update(UpdatePostRequest $request, Post $post): RedirectResponse
     {
-        $post->update($request->safe()->only(['title', 'body']));
+        $post->update($request->validated());
 
-        return redirect()->route('posts.show', $post)
+        return redirect()->route('admin.posts.index')
             ->with('status', 'Post updated successfully.');
     }
 
